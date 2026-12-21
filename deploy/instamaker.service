@@ -1,0 +1,22 @@
+[Unit]
+Description=InstaMaker: estudio de posts con Gemini (sólo localhost, puerto 7241)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Nextcloud/InstaMaker
+# Node 26 por el alias default de fnm (que no cambia al instalar otras versiones).
+# npm y vite salen de la misma instalación.
+Environment=PATH=%h/.local/share/fnm/aliases/default/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PORT=7241
+Environment=NODE_ENV=production
+# Recompila la interfaz (dist/ no está en git) antes de arrancar; si falla, no arranca.
+ExecStartPre=%h/.local/share/fnm/aliases/default/bin/npm run build
+# server/index.js ya escucha sólo en 127.0.0.1. Datos en data/ (no se tocan).
+ExecStart=%h/.local/share/fnm/aliases/default/bin/node --disable-warning=ExperimentalWarning server/index.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
